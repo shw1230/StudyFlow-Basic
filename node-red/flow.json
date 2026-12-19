@@ -1,0 +1,1401 @@
+[
+  {
+    "id": "7419f0ccbe000001",
+    "type": "tab",
+    "label": "StudyFlow｜座位看板 V2",
+    "disabled": false,
+    "env": [],
+    "info": "## StudyFlow 座位看板 V2\n\n在原本的模擬程式和記錄程式上使用。A01 預留給實體座位，A02 至 A20 使用模擬資料。\n\n1. 啟動模擬程式。每輪檢查畫面的空位、使用中和暫離加起來等於 19。\n2. 在發布程式執行的終端機按 Ctrl+C。看板應顯示「已離線」，A02 至 A20 及各項統計都顯示「—」，圖表清空。\n3. 若沒有離線訊息，最後一次統計過了 15 秒會顯示「資料逾時」。重開模擬程式可恢復顯示。\n\n### 離線時的處理\nflow.link 記住本頁收到的連線狀態。離線時不再接受個別座位和統計。清空訊息與一般更新經過同一個座號分流節點，讓先收到的資料先處理完。逾時時，收到下一筆統計可以恢復，個別座位最遲在後一輪補齊。\n"
+  },
+  {
+    "id": "7419f0ccbe000002",
+    "type": "mqtt-broker",
+    "name": "StudyFlow V2｜本機",
+    "broker": "127.0.0.1",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "30",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "7419f0ccbe000003",
+    "type": "ui_tab",
+    "name": "StudyFlow 座位看板 V2",
+    "icon": "event_seat",
+    "order": 12,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "7419f0ccbe000004",
+    "type": "ui_group",
+    "name": "模擬區總覽",
+    "tab": "7419f0ccbe000003",
+    "order": 1,
+    "disp": true,
+    "width": "10",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "7419f0ccbe000005",
+    "type": "ui_group",
+    "name": "座位狀態 · 暫離時顯示剩餘分鐘",
+    "tab": "7419f0ccbe000003",
+    "order": 2,
+    "disp": true,
+    "width": "10",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "7419f0ccbe000008",
+    "type": "comment",
+    "z": "7419f0ccbe000001",
+    "name": "① 收到統計時更新看板，離線後不再接收",
+    "x": 200,
+    "y": 40,
+    "wires": [],
+    "info": "summary 會有 total、available、occupied、away 和 minute。折線圖只需要一個數字，所以用 Change 取出 available。"
+  },
+  {
+    "id": "7419f0ccbe00000a",
+    "type": "mqtt in",
+    "z": "7419f0ccbe000001",
+    "name": "接收每輪統計",
+    "x": 110,
+    "y": 170,
+    "wires": [
+      [
+        "7419f0ccbe00002b"
+      ]
+    ],
+    "topic": "study/sim/summary",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "7419f0ccbe000002",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0
+  },
+  {
+    "id": "7419f0ccbe00000b",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "空位",
+    "x": 1080,
+    "y": 85,
+    "wires": [],
+    "group": "7419f0ccbe000004",
+    "order": 3,
+    "width": "5",
+    "height": "1",
+    "label": "空位",
+    "format": "{{msg.payload.available}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": true,
+    "font": "",
+    "fontSize": 20,
+    "color": "#087c58"
+  },
+  {
+    "id": "7419f0ccbe00000c",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "使用中",
+    "x": 1080,
+    "y": 135,
+    "wires": [],
+    "group": "7419f0ccbe000004",
+    "order": 4,
+    "width": "5",
+    "height": "1",
+    "label": "使用中",
+    "format": "{{msg.payload.occupied}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": true,
+    "font": "",
+    "fontSize": 20,
+    "color": "#2056b3"
+  },
+  {
+    "id": "7419f0ccbe00000d",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "暫離",
+    "x": 1080,
+    "y": 185,
+    "wires": [],
+    "group": "7419f0ccbe000004",
+    "order": 5,
+    "width": "5",
+    "height": "1",
+    "label": "暫離",
+    "format": "{{msg.payload.away}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": true,
+    "font": "",
+    "fontSize": 20,
+    "color": "#a45211"
+  },
+  {
+    "id": "7419f0ccbe00000e",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "總席數",
+    "x": 1080,
+    "y": 235,
+    "wires": [],
+    "group": "7419f0ccbe000004",
+    "order": 6,
+    "width": "5",
+    "height": "1",
+    "label": "總席數",
+    "format": "{{msg.payload.total}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 20,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe00000f",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "模擬分鐘",
+    "x": 1080,
+    "y": 285,
+    "wires": [],
+    "group": "7419f0ccbe000004",
+    "order": 2,
+    "width": "5",
+    "height": "1",
+    "label": "模擬分鐘",
+    "format": "{{msg.payload.minute}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000010",
+    "type": "change",
+    "z": "7419f0ccbe000001",
+    "name": "取出空位數",
+    "x": 705,
+    "y": 340,
+    "wires": [
+      [
+        "7419f0ccbe000011"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload.available",
+        "tot": "msg"
+      }
+    ]
+  },
+  {
+    "id": "7419f0ccbe000011",
+    "type": "ui_chart",
+    "z": "7419f0ccbe000001",
+    "name": "空位趨勢",
+    "x": 1080,
+    "y": 340,
+    "wires": [
+      []
+    ],
+    "group": "7419f0ccbe000004",
+    "order": 7,
+    "width": "10",
+    "height": "7",
+    "label": "空位趨勢（席）",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "等待空位資料",
+    "dot": true,
+    "ymin": "0",
+    "ymax": "",
+    "removeOlder": "5",
+    "removeOlderPoints": "60",
+    "removeOlderUnit": "60",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#087c58",
+      "#009c82",
+      "#899abb",
+      "#a7a7a7",
+      "#8097ca",
+      "#e58e8e",
+      "#8aa87e",
+      "#999999",
+      "#c8b5dc"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": ""
+  },
+  {
+    "id": "7419f0ccbe000012",
+    "type": "change",
+    "z": "7419f0ccbe000001",
+    "name": "收到統計",
+    "x": 705,
+    "y": 400,
+    "wires": [
+      [
+        "7419f0ccbe000014"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "更新中",
+        "tot": "str"
+      }
+    ]
+  },
+  {
+    "id": "7419f0ccbe000013",
+    "type": "trigger",
+    "z": "7419f0ccbe000001",
+    "name": "15 秒沒收到統計",
+    "x": 650,
+    "y": 490,
+    "wires": [
+      [
+        "7419f0ccbe00002e"
+      ]
+    ],
+    "op1": "",
+    "op1type": "nul",
+    "op2": "資料逾時",
+    "op2type": "str",
+    "duration": "15",
+    "extend": true,
+    "overrideDelay": false,
+    "units": "s",
+    "reset": "offline",
+    "bytopic": "all",
+    "topic": "topic",
+    "outputs": 1
+  },
+  {
+    "id": "7419f0ccbe000014",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "連線",
+    "x": 1080,
+    "y": 440,
+    "wires": [],
+    "group": "7419f0ccbe000004",
+    "order": 1,
+    "width": "5",
+    "height": "1",
+    "label": "連線",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000015",
+    "type": "comment",
+    "z": "7419f0ccbe000001",
+    "name": "② 記住連線狀態，離線或逾時就清空",
+    "x": 210,
+    "y": 575,
+    "wires": [],
+    "info": "flow.link 的值為 online、offline 或 timeout。離線時會停止計時，逾時時保留由下一筆統計恢復的機會。"
+  },
+  {
+    "id": "7419f0ccbe000016",
+    "type": "mqtt in",
+    "z": "7419f0ccbe000001",
+    "name": "接收連線狀態",
+    "x": 120,
+    "y": 650,
+    "wires": [
+      [
+        "7419f0ccbe00002d"
+      ]
+    ],
+    "topic": "study/sim/online",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "7419f0ccbe000002",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0
+  },
+  {
+    "id": "7419f0ccbe000017",
+    "type": "switch",
+    "z": "7419f0ccbe000001",
+    "name": "離線或上線",
+    "x": 515,
+    "y": 650,
+    "wires": [
+      [
+        "7419f0ccbe000013",
+        "7419f0ccbe000018"
+      ],
+      [
+        "7419f0ccbe000013"
+      ]
+    ],
+    "property": "payload",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "offline",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "online",
+        "vt": "str"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "7419f0ccbe000018",
+    "type": "change",
+    "z": "7419f0ccbe000001",
+    "name": "標示離線",
+    "x": 690,
+    "y": 650,
+    "wires": [
+      [
+        "7419f0ccbe000029"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "已離線",
+        "tot": "str"
+      }
+    ]
+  },
+  {
+    "id": "7419f0ccbe000019",
+    "type": "change",
+    "z": "7419f0ccbe000001",
+    "name": "數字改成未知",
+    "x": 1020,
+    "y": 650,
+    "wires": [
+      [
+        "7419f0ccbe00001b"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"available\": \"—\", \"occupied\": \"—\", \"away\": \"—\", \"minute\": \"—\", \"total\": \"—\", \"state\": \"—\", \"seat\": \"clear\"}",
+        "tot": "json"
+      }
+    ]
+  },
+  {
+    "id": "7419f0ccbe00001a",
+    "type": "change",
+    "z": "7419f0ccbe000001",
+    "name": "清除折線",
+    "x": 1020,
+    "y": 550,
+    "wires": [
+      [
+        "7419f0ccbe000011"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "[]",
+        "tot": "json"
+      }
+    ]
+  },
+  {
+    "id": "7419f0ccbe00001b",
+    "type": "link out",
+    "z": "7419f0ccbe000001",
+    "name": "通知兩區清空",
+    "x": 1185,
+    "y": 650,
+    "wires": [],
+    "mode": "link",
+    "links": [
+      "7419f0ccbe00001c",
+      "7419f0ccbe00001d"
+    ]
+  },
+  {
+    "id": "7419f0ccbe00001c",
+    "type": "link in",
+    "z": "7419f0ccbe000001",
+    "name": "清空座位",
+    "x": 735,
+    "y": 1550,
+    "wires": [
+      [
+        "7419f0ccbe000022"
+      ]
+    ],
+    "links": [
+      "7419f0ccbe00001b"
+    ]
+  },
+  {
+    "id": "7419f0ccbe00001e",
+    "type": "comment",
+    "z": "7419f0ccbe000001",
+    "name": "③ 更新和清空依序通過同一個座號分流",
+    "x": 210,
+    "y": 750,
+    "wires": [],
+    "info": "先看是否允許更新，再依照座號分流。清空使用同一個分流節點的最後一個出口，直接送給全部 19 個文字方塊。"
+  },
+  {
+    "id": "7419f0ccbe00001f",
+    "type": "mqtt in",
+    "z": "7419f0ccbe000001",
+    "name": "接收各座狀態",
+    "x": 125,
+    "y": 1260,
+    "wires": [
+      [
+        "7419f0ccbe000020"
+      ]
+    ],
+    "topic": "study/sim/+/status",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "7419f0ccbe000002",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0
+  },
+  {
+    "id": "7419f0ccbe000020",
+    "type": "switch",
+    "z": "7419f0ccbe000001",
+    "name": "暫離？",
+    "x": 300,
+    "y": 1260,
+    "wires": [
+      [
+        "7419f0ccbe000021"
+      ],
+      [
+        "7419f0ccbe00002f"
+      ]
+    ],
+    "property": "payload.state",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "暫離",
+        "vt": "str"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2
+  },
+  {
+    "id": "7419f0ccbe000021",
+    "type": "change",
+    "z": "7419f0ccbe000001",
+    "name": "顯示保留分鐘",
+    "x": 490,
+    "y": 1160,
+    "wires": [
+      [
+        "7419f0ccbe00002f"
+      ]
+    ],
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload.left",
+        "pt": "msg",
+        "to": "payload.remaining_minutes",
+        "tot": "msg"
+      }
+    ]
+  },
+  {
+    "id": "7419f0ccbe000022",
+    "type": "switch",
+    "z": "7419f0ccbe000001",
+    "name": "依座號分流",
+    "x": 880,
+    "y": 1260,
+    "wires": [
+      [
+        "7419f0ccbe000066"
+      ],
+      [
+        "7419f0ccbe000067"
+      ],
+      [
+        "7419f0ccbe000068"
+      ],
+      [
+        "7419f0ccbe000069"
+      ],
+      [
+        "7419f0ccbe00006a"
+      ],
+      [
+        "7419f0ccbe00006b"
+      ],
+      [
+        "7419f0ccbe00006c"
+      ],
+      [
+        "7419f0ccbe00006d"
+      ],
+      [
+        "7419f0ccbe00006e"
+      ],
+      [
+        "7419f0ccbe00006f"
+      ],
+      [
+        "7419f0ccbe000070"
+      ],
+      [
+        "7419f0ccbe000071"
+      ],
+      [
+        "7419f0ccbe000072"
+      ],
+      [
+        "7419f0ccbe000073"
+      ],
+      [
+        "7419f0ccbe000074"
+      ],
+      [
+        "7419f0ccbe000075"
+      ],
+      [
+        "7419f0ccbe000076"
+      ],
+      [
+        "7419f0ccbe000077"
+      ],
+      [
+        "7419f0ccbe000078"
+      ],
+      [
+        "7419f0ccbe000030"
+      ]
+    ],
+    "property": "payload.seat",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "A02",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A03",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A04",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A05",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A06",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A07",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A08",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A09",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A10",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A11",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A12",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A13",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A14",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A15",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A16",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A17",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A18",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A19",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "A20",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "clear",
+        "vt": "str"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 20,
+    "outputLabels": [
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07",
+      "A08",
+      "A09",
+      "A10",
+      "A11",
+      "A12",
+      "A13",
+      "A14",
+      "A15",
+      "A16",
+      "A17",
+      "A18",
+      "A19",
+      "A20",
+      "清空全部"
+    ]
+  },
+  {
+    "id": "7419f0ccbe000065",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A01（未接入）",
+    "x": 1180,
+    "y": 820,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 1,
+    "width": "5",
+    "height": "1",
+    "label": "A01",
+    "format": "預留給 ESP32",
+    "layout": "row-spread",
+    "className": "",
+    "style": true,
+    "font": "",
+    "fontSize": 14,
+    "color": "#747b87"
+  },
+  {
+    "id": "7419f0ccbe000066",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A02",
+    "x": 1180,
+    "y": 875,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 2,
+    "width": "5",
+    "height": "1",
+    "label": "A02",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000067",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A03",
+    "x": 1180,
+    "y": 920,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 3,
+    "width": "5",
+    "height": "1",
+    "label": "A03",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000068",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A04",
+    "x": 1180,
+    "y": 965,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 4,
+    "width": "5",
+    "height": "1",
+    "label": "A04",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000069",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A05",
+    "x": 1180,
+    "y": 1010,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 5,
+    "width": "5",
+    "height": "1",
+    "label": "A05",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe00006a",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A06",
+    "x": 1180,
+    "y": 1055,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 6,
+    "width": "5",
+    "height": "1",
+    "label": "A06",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe00006b",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A07",
+    "x": 1180,
+    "y": 1100,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 7,
+    "width": "5",
+    "height": "1",
+    "label": "A07",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe00006c",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A08",
+    "x": 1180,
+    "y": 1145,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 8,
+    "width": "5",
+    "height": "1",
+    "label": "A08",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe00006d",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A09",
+    "x": 1180,
+    "y": 1190,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 9,
+    "width": "5",
+    "height": "1",
+    "label": "A09",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe00006e",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A10",
+    "x": 1180,
+    "y": 1235,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 10,
+    "width": "5",
+    "height": "1",
+    "label": "A10",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe00006f",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A11",
+    "x": 1180,
+    "y": 1280,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 11,
+    "width": "5",
+    "height": "1",
+    "label": "A11",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000070",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A12",
+    "x": 1180,
+    "y": 1325,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 12,
+    "width": "5",
+    "height": "1",
+    "label": "A12",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000071",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A13",
+    "x": 1180,
+    "y": 1370,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 13,
+    "width": "5",
+    "height": "1",
+    "label": "A13",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000072",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A14",
+    "x": 1180,
+    "y": 1415,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 14,
+    "width": "5",
+    "height": "1",
+    "label": "A14",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000073",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A15",
+    "x": 1180,
+    "y": 1460,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 15,
+    "width": "5",
+    "height": "1",
+    "label": "A15",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000074",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A16",
+    "x": 1180,
+    "y": 1505,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 16,
+    "width": "5",
+    "height": "1",
+    "label": "A16",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000075",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A17",
+    "x": 1180,
+    "y": 1550,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 17,
+    "width": "5",
+    "height": "1",
+    "label": "A17",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000076",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A18",
+    "x": 1180,
+    "y": 1595,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 18,
+    "width": "5",
+    "height": "1",
+    "label": "A18",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000077",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A19",
+    "x": 1180,
+    "y": 1640,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 19,
+    "width": "5",
+    "height": "1",
+    "label": "A19",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe000078",
+    "type": "ui_text",
+    "z": "7419f0ccbe000001",
+    "name": "A20",
+    "x": 1180,
+    "y": 1685,
+    "wires": [],
+    "group": "7419f0ccbe000005",
+    "order": 20,
+    "width": "5",
+    "height": "1",
+    "label": "A20",
+    "format": "{{msg.payload.state}} {{msg.payload.left}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000"
+  },
+  {
+    "id": "7419f0ccbe00001d",
+    "type": "link in",
+    "z": "7419f0ccbe000001",
+    "name": "清空總覽",
+    "x": 665,
+    "y": 230,
+    "wires": [
+      [
+        "7419f0ccbe000028"
+      ]
+    ],
+    "links": [
+      "7419f0ccbe00001b"
+    ]
+  },
+  {
+    "id": "7419f0ccbe000028",
+    "type": "junction",
+    "z": "7419f0ccbe000001",
+    "name": "",
+    "x": 735,
+    "y": 175,
+    "wires": [
+      [
+        "7419f0ccbe00000b",
+        "7419f0ccbe00000c",
+        "7419f0ccbe00000d",
+        "7419f0ccbe00000e",
+        "7419f0ccbe00000f"
+      ]
+    ]
+  },
+  {
+    "id": "7419f0ccbe000029",
+    "type": "junction",
+    "z": "7419f0ccbe000001",
+    "name": "",
+    "x": 905,
+    "y": 580,
+    "wires": [
+      [
+        "7419f0ccbe000014",
+        "7419f0ccbe000019",
+        "7419f0ccbe00001a"
+      ]
+    ]
+  },
+  {
+    "id": "7419f0ccbe00002b",
+    "type": "switch",
+    "name": "未離線？",
+    "z": "7419f0ccbe000001",
+    "x": 300,
+    "y": 170,
+    "property": "link",
+    "propertyType": "flow",
+    "rules": [
+      {
+        "t": "neq",
+        "v": "offline",
+        "vt": "str"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "7419f0ccbe00002c"
+      ]
+    ]
+  },
+  {
+    "id": "7419f0ccbe00002c",
+    "type": "change",
+    "name": "恢復更新",
+    "z": "7419f0ccbe000001",
+    "x": 485,
+    "y": 170,
+    "rules": [
+      {
+        "t": "set",
+        "p": "link",
+        "pt": "flow",
+        "to": "online",
+        "tot": "str"
+      }
+    ],
+    "wires": [
+      [
+        "7419f0ccbe000028",
+        "7419f0ccbe000010",
+        "7419f0ccbe000012",
+        "7419f0ccbe000013"
+      ]
+    ]
+  },
+  {
+    "id": "7419f0ccbe00002d",
+    "type": "change",
+    "name": "記錄連線狀態",
+    "z": "7419f0ccbe000001",
+    "x": 320,
+    "y": 650,
+    "rules": [
+      {
+        "t": "set",
+        "p": "link",
+        "pt": "flow",
+        "to": "payload",
+        "tot": "msg"
+      }
+    ],
+    "wires": [
+      [
+        "7419f0ccbe000017"
+      ]
+    ]
+  },
+  {
+    "id": "7419f0ccbe00002e",
+    "type": "change",
+    "name": "暫停更新",
+    "z": "7419f0ccbe000001",
+    "x": 835,
+    "y": 490,
+    "rules": [
+      {
+        "t": "set",
+        "p": "link",
+        "pt": "flow",
+        "to": "timeout",
+        "tot": "str"
+      }
+    ],
+    "wires": [
+      [
+        "7419f0ccbe000029"
+      ]
+    ]
+  },
+  {
+    "id": "7419f0ccbe00002f",
+    "type": "switch",
+    "name": "目前允許更新？",
+    "z": "7419f0ccbe000001",
+    "x": 665,
+    "y": 1260,
+    "property": "link",
+    "propertyType": "flow",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "online",
+        "vt": "str"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "7419f0ccbe000022"
+      ]
+    ]
+  },
+  {
+    "id": "7419f0ccbe000030",
+    "type": "junction",
+    "name": "",
+    "z": "7419f0ccbe000001",
+    "x": 1010,
+    "y": 1730,
+    "wires": [
+      [
+        "7419f0ccbe000066",
+        "7419f0ccbe000067",
+        "7419f0ccbe000068",
+        "7419f0ccbe000069",
+        "7419f0ccbe00006a",
+        "7419f0ccbe00006b",
+        "7419f0ccbe00006c",
+        "7419f0ccbe00006d",
+        "7419f0ccbe00006e",
+        "7419f0ccbe00006f",
+        "7419f0ccbe000070",
+        "7419f0ccbe000071",
+        "7419f0ccbe000072",
+        "7419f0ccbe000073",
+        "7419f0ccbe000074",
+        "7419f0ccbe000075",
+        "7419f0ccbe000076",
+        "7419f0ccbe000077",
+        "7419f0ccbe000078"
+      ]
+    ]
+  }
+]
