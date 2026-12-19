@@ -1,0 +1,9 @@
+[project]
+name = "studyflow-basic"
+version = "0.1.0"
+description = "StudyFlow 自習座位練習版"
+requires-python = ">=3.11"
+dependencies = [
+    "paho-mqtt==2.1.0",
+    "matplotlib==3.10.8",
+]

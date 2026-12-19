@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+wifi_config.py
+data/
+.DS_Store
