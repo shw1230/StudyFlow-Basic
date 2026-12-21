@@ -7,9 +7,9 @@ A01 用一塊 ESP32、兩顆 HC-SR04 和一顆 RGB LED 偵測及顯示同一個�
 已在運作的 ESP32 與看板可以繼續使用原設定。以下步驟供第一次從 GitHub 安裝時使用。
 
 1. 在專案根目錄執行 `uv sync`。啟動本機 MQTT 服務（`127.0.0.1:1883`）和裝有 `node-red-dashboard` 3.x 的 Node-RED。
-2. 在私人工作副本中，將 `esp32/A01_Live.py` 和 `node-red/StudyFlow_V3.json` 內所有的 `YOUR_GROUP` 換成同一個自訂代號。使用一串不含個資的英數字，避免和其他組重複。公開版本請保留範例代號。
+2. 在私人工作副本中，將 `esp32/A01_Live.py` 和 `node-red/flow.json` 內所有的 `YOUR_GROUP` 換成同一個自訂代號。使用一串不含個資的英數字，避免和其他組重複。公開版本請保留範例代號。
 3. 在 Node-RED 匯入一次上述 V3 JSON 並部署。在 [本機看板](http://127.0.0.1:1880/ui/) 選「StudyFlow 座位看板 V3」。這份流程已含模擬區，可獨立使用。
-4. 在 Thonny 選擇 ESP32 的 MicroPython 直譯器，確認可匯入 `umqtt.simple`。將 `wifi_test_example.py` 另存為 `wifi_test.py`，只在副本中填入 Wi-Fi 名稱、密碼，再存到 ESP32 根目錄。若板子上已有可用且提供 `station` 的 `wifi_test.py`，就沿用它。
+4. 在 Thonny 選擇 ESP32 的 MicroPython 直譯器，確認可匯入 `umqtt.simple`。將 `wifi_config.example.py` 另存為 `wifi_test.py`，只在副本中填入 Wi-Fi 名稱、密碼，再存到 ESP32 根目錄。若板子上已有可用且提供 `station` 的 `wifi_test.py`，就沿用它。
 5. 在 Thonny 開啟已設定代號的 `A01_Live.py`，按 F5。接著在電腦的專案根目錄執行 `uv run src/mqtt_simulation.py`。如要另存模擬紀錄，先在獨立終端機執行 `uv run src/history.py`。
 
 ## 接線與測試
@@ -56,7 +56,7 @@ A01 用一塊 ESP32、兩顆 HC-SR04 和一顆 RGB LED 偵測及顯示同一個�
 | 兩顆都遠 | 71.9 | 70.3 | 暫離 10 秒 |
 | 倒數結束 | 74.1 | 44.6 | 空位 |
 
-第一次 Wi-Fi 連線失敗時，ESP32 仍可在本機判斷座位。再次執行已連上 Wi-Fi 和 MQTT，現場觀察到 Node-RED 看板跟著更新。這次尚未逐秒比對看板、實體燈號與 CSV。
+第一次 Wi-Fi 連線失敗時，ESP32 仍可在本機判斷座位。再次執行已連上 Wi-Fi 和 MQTT，現場觀察到 Node-RED 看板跟著更新。同日的狀態 CSV 記錄了暫離後回來與倒數結束釋出座位兩種結果。詳細時間見[測試紀錄](../docs/tests.md)。
 
 實體狀態可用 `uv run src/a01_history.py` 在電腦記錄。若用 `uv run src/a01_distance.py` 匯入距離，請貼 A01 開頭且有公分數的紀錄，這一欄代表有效讀值中較近的距離。
 
